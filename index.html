@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bloom & Glow — a cute and aesthetic self-care shopping experience. School project demo; orders are simulated.">
+    <meta name="theme-color" content="#db2777">
+    <meta name="robots" content="index, follow">
+    <title>Bloom & Glow | Cute Aesthetic Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .toast-slide { animation: slideIn .3s ease-out; }
+        @keyframes slideIn { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .pink-gradient { background: linear-gradient(120deg, #f472b6, #fb7185); }
+        button { transition: .2s ease; }
+    </style>
+</head>
+<body class="bg-pink-50/40 text-gray-800 min-h-screen flex flex-col">
+<a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-pink-700 focus:px-4 focus:py-2 focus:rounded-xl">Skip to content</a>
+
+<div class="bg-pink-600 text-white text-xs py-2 px-3 text-center relative">
+    🌸 Free Shipping Nationwide on Orders Over ₱999! 🌸
+    <button type="button" onclick="openAdminLogin()" class="absolute right-3 top-2 text-pink-200 underline text-[10px]">Owner Login</button>
+</div>
+
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-pink-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <span class="text-3xl">🌸</span>
+            <div>
+                <h1 class="text-xl font-extrabold text-pink-600">Bloom & Glow</h1>
+                <p class="text-[10px] text-gray-400">Cute & Aesthetic Lifestyle Shop</p>
+            </div>
+        </div>
+        <nav class="hidden md:flex gap-6 text-sm font-semibold">
+            <button onclick="switchTab('shop')">Shop</button>
+            <button onclick="switchTab('tracking')">Track Order</button>
+            <button onclick="switchTab('story')">Our Story</button>
+        </nav>
+        <button type="button" aria-label="Open shopping cart" onclick="openCart()" class="bg-pink-100 text-pink-700 px-4 py-2 rounded-2xl text-sm font-bold flex items-center">
+            🛍️ Cart <span id="cartCount" class="bg-pink-600 text-white rounded-full px-2 py-0.5 ml-1 text-xs">0</span>
+        </button>
+    </div>
+    <div class="md:hidden flex justify-center gap-6 pb-3 text-xs font-semibold">
+        <button onclick="switchTab('shop')">Shop</button>
+        <button onclick="switchTab('tracking')">Track Order</button>
+        <button onclick="switchTab('story')">Our Story</button>
+    </div>
+</header>
+
+<main id="mainContent" class="flex-grow max-w-7xl mx-auto px-4 py-8 w-full">
+    <section id="tabShop" class="space-y-8">
+        <div class="pink-gradient rounded-3xl p-8 md:p-12 text-white shadow-lg flex flex-col md:flex-row justify-between items-center overflow-hidden">
+            <div class="max-w-xl">
+                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">✨ NEW COLLECTION</span>
+                <h2 class="text-3xl md:text-5xl font-extrabold mt-4">Glow Up With Confidence ✨</h2>
+                <p class="text-pink-100 mt-4 text-sm md:text-base">Discover our curated skincare, makeup, and lifestyle essentials made with love.</p>
+                <button onclick="document.getElementById('productSection').scrollIntoView({behavior:'smooth'})" class="mt-6 bg-white text-pink-600 font-bold px-6 py-3 rounded-2xl shadow">Shop Now 🌸</button>
+            </div>
+            <div class="text-8xl md:text-9xl mt-6 md:mt-0">🌷</div>
+        </div>
+
+        <div class="bg-pink-100 border border-pink-200 rounded-2xl p-4 text-center">
+            <p class="font-bold text-pink-700 text-sm">🌸 Welcome to Bloom & Glow!</p>
+            <p class="text-xs text-pink-600 mt-1">This is a school project demonstration. All orders are simulated. No actual payment or product delivery will take place.</p>
+        </div>
+
+        <section id="productSection">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="text-xl font-extrabold">Featured Products</h3>
+                    <p class="text-xs text-gray-400">Find your everyday glow!</p>
+                </div>
+                <span class="text-xs text-gray-400">Our Collection 🌸</span>
+            </div>
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+        </section>
+    </section>
+
+    <section id="tabTracking" class="hidden max-w-xl mx-auto bg-white p-8 rounded-3xl shadow-sm border border-pink-100 space-y-6">
+        <div class="text-center">
+            <span class="text-5xl">📦</span>
+            <h2 class="text-2xl font-extrabold mt-3">Track Your Package</h2>
+            <p class="text-sm text-gray-500 mt-2">Enter your order ID to check your simulated order status.</p>
+        </div>
+        <div class="flex gap-2">
+            <input id="trackInput" type="text" placeholder="Enter Order ID (e.g. BG-1001)" class="flex-1 min-w-0 px-4 py-3 border border-pink-200 rounded-xl outline-none focus:ring-2 focus:ring-pink-400">
+            <button onclick="trackOrder()" class="bg-pink-600 hover:bg-pink-700 text-white px-5 rounded-xl font-bold">Track</button>
+        </div>
+        <div id="trackResult" class="hidden p-5 rounded-2xl bg-pink-50 border border-pink-100 text-sm"></div>
+    </section>
+
+    <section id="tabStory" class="hidden max-w-4xl mx-auto bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-pink-100 space-y-8">
+        <div class="text-center">
+            <span class="text-5xl">📖</span>
+            <h2 class="text-3xl font-extrabold text-pink-600 mt-3">The Bloom & Glow Story</h2>
+            <p class="text-gray-500 mt-2">Built with passion by seven young entrepreneurs.</p>
+        </div>
+        <div class="text-gray-600 text-sm md:text-base leading-relaxed space-y-4">
+            <p>Bloom & Glow was created with a shared dream of providing cute, affordable, and aesthetic self-care products. We believe that everyone deserves to feel confident and beautiful in their own way.</p>
+            <p>Our team combines creativity, teamwork, and business ideas to create an online shopping experience inspired by popular e-commerce platforms.</p>
+            <p>Through this project, we aim to demonstrate how an online shop works, from browsing products to placing and tracking simulated orders.</p>
+        </div>
+        <div>
+            <h3 class="text-xl font-bold mb-4">Meet Our 7 Founders 🌷</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="p-4 bg-pink-50 rounded-2xl border border-pink-100"><p class="font-bold text-pink-700">Jhessabel</p><p class="text-xs text-gray-500">Chief Executive Officer</p></div>
+                <div class="p-4 bg-pink-50 rounded-2xl border border-pink-100"><p class="font-bold text-pink-700">Hanna</p><p class="text-xs text-gray-500">Creative & Product Lead</p></div>
+                <div class="p-4 bg-pink-50 rounded-2xl border border-pink-100"><p class="font-bold text-pink-700">Francis</p><p class="text-xs text-gray-500">Chief Financial Officer</p></div>
+                <div class="p-4 bg-pink-50 rounded-2xl border border-pink-100"><p class="font-bold text-pink-700">Hazel</p><p class="text-xs text-gray-500">Operations Manager</p></div>
+                <div class="p-4 bg-pink-50 rounded-2xl border border-pink-100"><p class="font-bold text-pink-700">Maricar</p><p class="text-xs text-gray-500">Marketing Director</p></div>
+                <div class="p-4 bg-pink-50 rounded-2xl border border-pink-100"><p class="font-bold text-pink-700">Rianah</p><p class="text-xs text-gray-500">Customer Relations</p></div>
+                <div class="p-4 bg-pink-50 rounded-2xl border border-pink-100 sm:col-span-2 md:col-span-1"><p class="font-bold text-pink-700">Nina</p><p class="text-xs text-gray-500">Logistics & Supply Chain</p></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="cartDrawer" class="fixed inset-0 bg-black/50 z-50 hidden justify-end">
+    <div class="bg-white w-full max-w-md h-full p-6 flex flex-col justify-between shadow-2xl">
+        <div>
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-extrabold">Your Shopping Bag 🛍️</h3>
+                <button onclick="closeCart()" class="text-gray-400 text-xl font-bold">✕</button>
+            </div>
+            <div id="cartItemsList" class="space-y-4 max-h-[60vh] overflow-y-auto"></div>
+        </div>
+        <div class="border-t pt-4 space-y-4">
+            <div class="flex justify-between text-lg font-bold">
+                <span>Total:</span>
+                <span id="cartTotal" class="text-pink-600">₱0</span>
+            </div>
+            <button onclick="checkout()" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-3 rounded-2xl">Place Demo Order 🌸</button>
+            <p class="text-center text-[10px] text-gray-400">Simulation only. No payment required.</p>
+        </div>
+    </div>
+</div>
+
+<div id="toastContainer" class="fixed bottom-4 left-4 z-[70] space-y-2 pointer-events-none"></div>
+
+<div id="adminModal" class="fixed inset-0 bg-black/60 z-[60] hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        <div id="adminLoginBox" class="p-8 text-center space-y-4 my-auto">
+            <span class="text-5xl">🔐</span>
+            <h2 class="text-2xl font-extrabold text-pink-600">Owner Verification</h2>
+            <p class="text-sm text-gray-500">Enter your owner password to access the dashboard.</p>
+            <form onsubmit="verifyAdmin(event)" class="max-w-xs mx-auto space-y-3">
+                <input type="password" id="adminPasswordInput" placeholder="Enter Password" required class="w-full px-4 py-3 border border-pink-200 rounded-xl text-center outline-none focus:ring-2 focus:ring-pink-400">
+                <button type="submit" class="w-full bg-pink-600 text-white font-bold py-3 rounded-xl hover:bg-pink-700">Unlock Dashboard</button>
+            </form>
+            <p id="loginError" class="hidden text-red-500 text-xs">Incorrect password. Please try again.</p>
+            <button onclick="closeAdminModal()" class="text-xs text-gray-400 underline pt-2">Cancel / Close</button>
+        </div>
+
+        <div id="adminDashboardBox" class="hidden flex-col h-full min-h-0">
+            <div class="bg-pink-600 text-white px-6 py-4 flex justify-between items-center">
+                <div>
+                    <h2 class="font-extrabold text-lg">✨ Owner Control Center</h2>
+                    <p class="text-xs text-pink-100">Bloom & Glow Management Dashboard</p>
+                </div>
+                <button onclick="closeAdminModal()" class="text-xl font-bold">✕</button>
+            </div>
+            <div class="p-5 md:p-6 overflow-y-auto space-y-6 flex-1 bg-gray-50">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <div class="bg-white p-4 rounded-2xl border border-pink-100 shadow-sm">
+                        <p class="text-xs text-gray-400">Total Products</p>
+                        <h3 id="statProducts" class="text-2xl font-extrabold text-pink-600">0</h3>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-pink-100 shadow-sm">
+                        <p class="text-xs text-gray-400">Total Orders</p>
+                        <h3 id="statOrders" class="text-2xl font-extrabold text-pink-600">0</h3>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-pink-100 shadow-sm col-span-2 md:col-span-1">
+                        <p class="text-xs text-gray-400">Demo Order Value</p>
+                        <h3 id="statSales" class="text-2xl font-extrabold text-pink-600">₱0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-pink-100 shadow-sm">
+                    <h3 class="font-bold mb-4">➕ Add New Product (Upload from Device / Gallery)</h3>
+                    <form onsubmit="addNewProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="newProdName" type="text" placeholder="Product Name" required class="px-3 py-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-300">
+                        <input id="newProdPrice" type="number" placeholder="Price (₱)" min="1" required class="px-3 py-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-pink-300">
+                        
+                        <div class="sm:col-span-2 border-2 border-dashed border-pink-200 rounded-xl p-4 text-center bg-pink-50/50">
+                            <label class="block text-xs font-bold text-pink-600 mb-2">Select Product Image from Gallery/Album:</label>
+                            <input id="newProdFile" type="file" accept="image/*" required class="text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-600 file:text-white hover:file:bg-pink-700 cursor-pointer">
+                        </div>
+
+                        <button type="submit" class="bg-pink-600 hover:bg-pink-700 text-white font-bold py-3 rounded-xl sm:col-span-2">Add Product 🌸</button>
+                    </form>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-pink-100 shadow-sm">
+                    <h3 class="font-bold mb-4">🛍️ Current Inventory</h3>
+                    <div id="adminProductList" class="space-y-3"></div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-pink-100 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold">📦 Customer Orders</h3>
+                        <span class="text-xs text-pink-600 font-bold bg-pink-50 px-2 py-1 rounded-md">SIMULATED</span>
+                    </div>
+                    <div id="adminOrdersList" class="space-y-3"></div>
+                </div>
+
+                <p class="text-center text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3 pb-3">Demo dashboard only. This static website has no secure server login. Do not store real customer information or use it for real payments.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-white border-t border-pink-100 mt-16 py-8 text-center px-4">
+    <h3 class="font-extrabold text-pink-600">Bloom & Glow 🌸</h3>
+    <p class="text-xs text-gray-400 mt-2">© 2026 Bloom & Glow. Designed by Jhessabel, Hanna, Francis, Hazel, Maricar, Rianah, and Nina.</p>
+    <p class="text-[10px] text-gray-400 mt-3">School Project Demonstration Only • No Real Transactions • No Physical Deliveries</p>
+</footer>
+
+<script>
+// DEMO ONLY: This password is checked in the browser and is NOT secure for a public store.
+// Anyone who can inspect this page can discover or bypass it.
+const ADMIN_PIN = 'bloom2026gho';
+const ORDER_VERSION = 'bloom-demo-v3';
+
+if (localStorage.getItem('bloom_order_version') !== ORDER_VERSION) {
+    localStorage.removeItem('bloom_orders');
+    localStorage.setItem('bloom_order_version', ORDER_VERSION);
+}
+
+const defaultProducts = [
+    { id: 1, name: 'Pink Cloud Glow Serum 30ml', price: 499, rating: 4.9, sold: '1.2k', img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=500&q=80' },
+    { id: 2, name: 'Sakura Petal Lip Tint', price: 289, rating: 4.8, sold: '3.4k', img: 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=500&q=80' },
+    { id: 3, name: 'Rose Quartz Facial Roller Set', price: 350, rating: 5.0, sold: '850', img: 'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=500&q=80' },
+    { id: 4, name: 'Hydrating Peach Sheet Mask Pack', price: 199, rating: 4.7, sold: '5.1k', img: 'https://images.unsplash.com/photo-1567331775797-2442d38564f2?auto=format&fit=crop&w=500&q=80' }
+];
+
+function loadData(key, fallback) {
+    try {
+        const saved = localStorage.getItem(key);
+        return saved ? JSON.parse(saved) : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function saveData(key, data) {
+    try {
+        localStorage.setItem(key, JSON.stringify(data));
+    } catch (error) {
+        console.error('Could not save data in this browser:', error);
+        showToast('Storage is full or unavailable. Your changes may not be saved.');
+    }
+}
+
+let products = loadData('bloom_products', defaultProducts);
+let orders = loadData('bloom_orders', []);
+let cart = [];
+
+window.addEventListener('DOMContentLoaded', () => {
+    renderProducts();
+    updateCartCount();
+});
+
+function switchTab(tabName) {
+    document.getElementById('tabShop').classList.add('hidden');
+    document.getElementById('tabTracking').classList.add('hidden');
+    document.getElementById('tabStory').classList.add('hidden');
+
+    if (tabName === 'shop') {
+        document.getElementById('tabShop').classList.remove('hidden');
+    } else if (tabName === 'tracking') {
+        document.getElementById('tabTracking').classList.remove('hidden');
+    } else if (tabName === 'story') {
+        document.getElementById('tabStory').classList.remove('hidden');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderProducts() {
+    const grid = document.getElementById('productGrid');
+    if (!grid) return;
+
+    if (products.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-gray-400 py-10">No products available right now.</p>`;
+        return;
+    }
+
+    grid.innerHTML = products.map(p => `
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-pink-100 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+                <div class="aspect-square rounded-2xl overflow-hidden bg-pink-50 mb-4">
+                    <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover">
+                </div>
+                <h4 class="font-bold text-sm line-clamp-1">${p.name}</h4>
+                <div class="flex items-center justify-between mt-2 text-xs text-gray-400">
+                    <span>★ ${p.rating}</span>
+                    <span>${p.sold} sold</span>
+                </div>
+            </div>
+            <div class="mt-4 flex items-center justify-between">
+                <span class="font-extrabold text-pink-600 text-base">₱${p.price.toLocaleString()}</span>
+                <button onclick="addToCart(${p.id})" class="bg-pink-100 hover:bg-pink-600 hover:text-white text-pink-700 px-3 py-2 rounded-xl text-xs font-bold transition">
+                    + Add
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openCart() {
+    renderCartItems();
+    document.getElementById('cartDrawer').classList.remove('hidden');
+    document.getElementById('cartDrawer').classList.add('flex');
+}
+
+function closeCart() {
+    document.getElementById('cartDrawer').classList.remove('flex');
+    document.getElementById('cartDrawer').classList.add('hidden');
+}
+
+function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+
+    const existing = cart.find(item => item.id === productId);
+    if (existing) {
+        existing.qty += 1;
+    } else {
+        cart.push({ ...product, qty: 1 });
+    }
+
+    updateCartCount();
+    showToast(`Added ${product.name} to bag! 🛍️`);
+}
+
+function updateCartQuantity(productId, delta) {
+    const item = cart.find(i => i.id === productId);
+    if (!item) return;
+
+    item.qty += delta;
+    if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== productId);
+    }
+    renderCartItems();
+    updateCartCount();
+}
+
+function updateCartCount() {
+    const count = cart.reduce((sum, item) => sum + item.qty, 0);
+    document.getElementById('cartCount').innerText = count;
+}
+
+function renderCartItems() {
+    const container = document.getElementById('cartItemsList');
+    const totalEl = document.getElementById('cartTotal');
+
+    if (cart.length === 0) {
+        container.innerHTML = `<p class="text-center text-gray-400 py-10 text-sm">Your shopping bag is empty 🌸</p>`;
+        totalEl.innerText = '₱0';
+        return;
+    }
+
+    let total = 0;
+    container.innerHTML = cart.map(item => {
+        const subtotal = item.price * item.qty;
+        total += subtotal;
+        return `
+            <div class="flex items-center justify-between gap-3 bg-pink-50/50 p-3 rounded-2xl border border-pink-100">
+                <img src="${item.img}" class="w-14 h-14 object-cover rounded-xl">
+                <div class="flex-1 min-w-0">
+                    <h5 class="font-bold text-xs truncate">${item.name}</h5>
+                    <p class="text-xs text-pink-600 font-bold mt-1">₱${item.price.toLocaleString()} x ${item.qty}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="updateCartQuantity(${item.id}, -1)" class="w-7 h-7 bg-white rounded-lg border font-bold text-xs">-</button>
+                    <span class="text-xs font-bold">${item.qty}</span>
+                    <button onclick="updateCartQuantity(${item.id}, 1)" class="w-7 h-7 bg-white rounded-lg border font-bold text-xs">+</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    totalEl.innerText = `₱${total.toLocaleString()}`;
+}
+
+function checkout() {
+    if (cart.length === 0) {
+        showToast('Your bag is empty!');
+        return;
+    }
+
+    const orderId = 'BG-' + Math.floor(1000 + Math.random() * 9000);
+    const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    
+    const newOrder = {
+        id: orderId,
+        items: [...cart],
+        total: totalAmount,
+        status: 'Order Received 🌸',
+        date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    orders.unshift(newOrder);
+    saveData('bloom_orders', orders);
+
+    cart = [];
+    updateCartCount();
+    closeCart();
+
+    showToast(`Order placed successfully! ID: ${orderId}`);
+    switchTab('tracking');
+    document.getElementById('trackInput').value = orderId;
+    trackOrder();
+}
+
+function trackOrder() {
+    const query = document.getElementById('trackInput').value.trim().toUpperCase();
+    const resultBox = document.getElementById('trackResult');
+
+    if (!query) {
+        resultBox.classList.remove('hidden');
+        resultBox.innerHTML = `<p class="text-red-500 font-bold">Please enter a valid Order ID.</p>`;
+        return;
+    }
+
+    const found = orders.find(o => o.id.toUpperCase() === query);
+    resultBox.classList.remove('hidden');
+
+    if (!found) {
+        resultBox.innerHTML = `
+            <p class="font-bold text-red-500">Order not found 🔍</p>
+            <p class="text-xs text-gray-500 mt-1">Please check your Order ID and try again. (Tip: Place a demo order to get an active ID!)</p>
+        `;
+        return;
+    }
+
+    resultBox.innerHTML = `
+        <div class="space-y-2">
+            <div class="flex justify-between items-center border-b pb-2">
+                <span class="font-bold text-pink-600">${found.id}</span>
+                <span class="text-xs bg-pink-100 text-pink-700 px-2 py-1 rounded-md font-bold">${found.status}</span>
+            </div>
+            <p class="text-xs text-gray-500">Placed on: ${found.date}</p>
+            <div class="pt-2">
+                <p class="text-xs font-bold text-gray-700 mb-1">Items:</p>
+                <ul class="space-y-1 text-xs text-gray-600">
+                    ${found.items.map(i => `<li>• ${i.name} (x${i.qty})</li>`).join('')}
+                </ul>
+            </div>
+            <div class="flex justify-between font-bold pt-2 border-t text-sm">
+                <span>Total Amount:</span>
+                <span class="text-pink-600">₱${found.total.toLocaleString()}</span>
+            </div>
+        </div>
+    `;
+}
+
+function showToast(message) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-slide bg-gray-900 text-white text-xs px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 pointer-events-auto';
+    toast.innerHTML = `<span>🌸</span> <span>${message}</span>`;
+
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, 2500);
+}
+
+function openAdminLogin() {
+    document.getElementById('adminModal').classList.remove('hidden');
+    document.getElementById('adminModal').classList.add('flex');
+    document.getElementById('adminLoginBox').classList.remove('hidden');
+    document.getElementById('adminDashboardBox').classList.add('hidden');
+    document.getElementById('adminPasswordInput').value = '';
+    document.getElementById('loginError').classList.add('hidden');
+}
+
+function closeAdminModal() {
+    document.getElementById('adminModal').classList.remove('flex');
+    document.getElementById('adminModal').classList.add('hidden');
+}
+
+function verifyAdmin(e) {
+    e.preventDefault();
+    const pin = document.getElementById('adminPasswordInput').value;
+
+    if (pin === ADMIN_PIN) {
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminDashboardBox').classList.remove('hidden');
+        document.getElementById('adminDashboardBox').classList.add('flex');
+        renderAdminDashboard();
+    } else {
+        document.getElementById('loginError').classList.remove('hidden');
+    }
+}
+
+function renderAdminDashboard() {
+    document.getElementById('statProducts').innerText = products.length;
+    document.getElementById('statOrders').innerText = orders.length;
+    
+    const totalSales = orders.reduce((sum, o) => sum + o.total, 0);
+    document.getElementById('statSales').innerText = `₱${totalSales.toLocaleString()}`;
+
+    const prodList = document.getElementById('adminProductList');
+    if (products.length === 0) {
+        prodList.innerHTML = `<p class="text-xs text-gray-400">No products found.</p>`;
+    } else {
+        prodList.innerHTML = products.map(p => `
+            <div class="flex items-center justify-between bg-pink-50/50 p-3 rounded-xl border border-pink-100 text-xs">
+                <div class="flex items-center gap-3">
+                    <img src="${p.img}" class="w-10 h-10 object-cover rounded-lg">
+                    <div>
+                        <p class="font-bold">${p.name}</p>
+                        <p class="text-pink-600 font-bold">₱${p.price.toLocaleString()}</p>
+                    </div>
+                </div>
+                <button onclick="deleteProduct(${p.id})" class="text-red-500 font-bold px-2 py-1 hover:bg-red-50 rounded-lg">Delete</button>
+            </div>
+        `).join('');
+    }
+
+    const ordList = document.getElementById('adminOrdersList');
+    if (orders.length === 0) {
+        ordList.innerHTML = `<p class="text-xs text-gray-400">No customer orders yet.</p>`;
+    } else {
+        ordList.innerHTML = orders.map(o => `
+            <div class="bg-pink-50/50 p-3 rounded-xl border border-pink-100 text-xs space-y-2">
+                <div class="flex justify-between items-center font-bold">
+                    <span>${o.id}</span>
+                    <span class="text-pink-600">₱${o.total.toLocaleString()}</span>
+                </div>
+                <p class="text-gray-500">Status: ${o.status}</p>
+                <div class="text-[11px] text-gray-600 border-t pt-1">
+                    ${o.items.map(i => `${i.name} (x${i.qty})`).join(', ')}
+                </div>
+            </div>
+        `).join('');
+    }
+}
+
+function addNewProduct(e) {
+    e.preventDefault();
+    const name = document.getElementById('newProdName').value;
+    const price = parseFloat(document.getElementById('newProdPrice').value);
+    const fileInput = document.getElementById('newProdFile');
+
+    if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const newProd = {
+                id: Date.now(),
+                name,
+                price,
+                rating: 5.0,
+                sold: '0',
+                img: event.target.result
+            };
+
+            products.push(newProd);
+            saveData('bloom_products', products);
+            renderProducts();
+            renderAdminDashboard();
+
+            document.getElementById('newProdName').value = '';
+            document.getElementById('newProdPrice').value = '';
+            fileInput.value = '';
+
+            showToast('New product added with photo from your album! 🌸');
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+    }
+}
+
+function deleteProduct(id) {
+    products = products.filter(p => p.id !== id);
+    saveData('bloom_products', products);
+    renderProducts();
+    renderAdminDashboard();
+    showToast('Product removed.');
+}
+</script>
+</body>
+</html>
